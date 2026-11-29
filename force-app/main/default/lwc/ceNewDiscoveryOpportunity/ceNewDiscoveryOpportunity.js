@@ -27,6 +27,9 @@ export default class CeNewDiscoveryOpportunity extends LightningElement {
     nameValue = '';
     descriptionValue = '';
     accountValue = null;
+    accountFilter = {
+        criteria: [{ fieldPath: 'IsPersonAccount', operator: 'eq', value: false }]
+    };
 
     themes = [];
     themesLoaded = false;
