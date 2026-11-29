@@ -2,7 +2,18 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>CE_RelatedToAccount__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
+    <description>Only business accounts can be selected as employers. Person accounts are excluded.</description>
     <label>Employer</label>
+    <lookupFilter>
+        <active>true</active>
+        <errorMessage>Velg en virksomhet som arbeidsgiver. Personkontoer kan ikke brukes.</errorMessage>
+        <filterItems>
+            <field>Account.IsPersonAccount</field>
+            <operation>equals</operation>
+            <value>False</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
     <referenceTo>Account</referenceTo>
     <relationshipLabel>Discovery Opportunities</relationshipLabel>
     <relationshipName>Discovery_Opportunities</relationshipName>
