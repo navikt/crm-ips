@@ -105,7 +105,7 @@ public with sharing class IPS_CreateTeamMembersHelper {
      * @param usersToCreateTeamMembersFor List of users for whom team members should be created
      * @return List<ips_Team_Member__c> Resulting list of team members to be created
      **/
-    public List<ips_Team_Member__c> getTeamMembersToCreate(List<User> usersToCreateTeamMembersFor) {
+    public static List<ips_Team_Member__c> getTeamMembersToCreate(List<User> usersToCreateTeamMembersFor) {
         return createTeamMembers(usersToCreateTeamMembersFor);
     }
 
@@ -115,7 +115,7 @@ public with sharing class IPS_CreateTeamMembersHelper {
      * @param usersToCreateTeamMembersFor List of users for whom team members should be created
      * @return List<ips_Team_Member__c> Resulting list of team members to be created
      **/
-    public List<ips_Team_Member__c> createTeamMembers(List<User> usersToCreateTeamMembersFor) {
+    public static List<ips_Team_Member__c> createTeamMembers(List<User> usersToCreateTeamMembersFor) {
         List<ips_Team_Member__c> teamMembersToCreate = new List<ips_Team_Member__c>();
         Integer missingRoleCount = 0;
         Integer missingTeamCount = 0;
@@ -164,6 +164,7 @@ public with sharing class IPS_CreateTeamMembersHelper {
                     ' without a role, ' +
                     missingTeamCount +
                     ' without a matching team.',
+                null,
                 CRM_ApplicationDomain.Domain.IPS
             );
             logger.publishSynch();
@@ -204,7 +205,7 @@ public with sharing class IPS_CreateTeamMembersHelper {
     /**
      * @description Helper method to build an ips_Team_Member__c record for a given user, team, and role.
      */
-    public ips_Team_Member__c buildTeamMember(User u, Id teamId, String role, Boolean isExternal) {
+    public static ips_Team_Member__c buildTeamMember(User u, Id teamId, String role, Boolean isExternal) {
         ips_Team__c team = teamById.get(teamId);
         if (team == null) {
             throw new UnknownTeamException('No team was found for the supplied team Id.');
@@ -227,7 +228,7 @@ public with sharing class IPS_CreateTeamMembersHelper {
      *              the role hierarchy (regardless of depth), and adds one
      *              ips_Team_Member__c with the role "Fagansvarlig" per team.
      */
-    public List<ips_Team_Member__c> addFagansvarligTeamMembers(
+    public static List<ips_Team_Member__c> addFagansvarligTeamMembers(
         User u,
         Map<String, Id> teamIdByName,
         Map<Id, List<Id>> childRoleIdsByParentId,

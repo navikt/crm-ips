@@ -24,7 +24,10 @@
 public with sharing class IPS_CreateTeamMembers implements Database.Batchable<SObject> {
     public static Integer usersProcessed = 0;
     public static Integer teamMembersCreated = 0;
+    public static Integer success = 0;
+    public static Integer errors = 0;
     public static final Integer BATCH_SIZE = 150;
+    LoggerUtility logger = new LoggerUtility();
 
     public Database.QueryLocator start(Database.BatchableContext context) {
         return Database.getQueryLocator(
@@ -33,7 +36,7 @@ public with sharing class IPS_CreateTeamMembers implements Database.Batchable<SO
                 FROM User
                 WHERE
                     IsActive = TRUE
-                    AND Profile.Name IN :TARGET_PROFILES
+                    AND Profile.Name IN :IPS_CreateTeamMembersHelper.TARGET_PROFILES
                     AND UserRoleId != NULL
                     AND CRM_NAV_Ident__c != NULL
                 WITH SYSTEM_MODE
@@ -44,20 +47,35 @@ public with sharing class IPS_CreateTeamMembers implements Database.Batchable<SO
 
     public void execute(Database.BatchableContext context, List<User> scope) {
         usersProcessed += scope.size();
+        Database.UpsertResult[] results = new List<Database.UpsertResult>{};
+
         try {
-            upsert IPS_CreateTeamMembersHelper.createTeamMembers(
-                (List<User>) scope,
+            results = Database.upsert(
+                IPS_CreateTeamMembersHelper.getTeamMembersToCreate((List<User>) scope),
                 ips_Team_Member__c.ips_Unique_User_Key__c,
                 false
             );
         } catch (Exception e) {
-            LoggerUtility logger = new LoggerUtility();
-            logger.error(
-                'Error processing IPS_CreateTeamMembers batch: ' + e.getMessage(),
-                CRM_ApplicationDomain.Domain.IPS
-            );
+            logger.error('Error processing IPS_CreateTeamMembers batch', null, CRM_ApplicationDomain.Domain.IPS);
             logger.publishSynch();
         }
+        for (Database.UpsertResult r : results) {
+            if (r.isSuccess()) {
+                success++;
+                teamMembersCreated++;
+            } else {
+                errors++;
+                for (Database.Error e : r.getErrors()) {
+                    System.debug('Could not upsert team member ' + e.getFields() + ' \nError: ' + e.getMessage());
+                }
+            }
+        }
+        logger.info(
+            'Batch processed. Success: ' + success + ', Errors: ' + errors,
+            null,
+            CRM_ApplicationDomain.Domain.IPS
+        );
+        logger.publishSynch();
     }
 
     public void finish(Database.BatchableContext context) {
@@ -67,7 +85,12 @@ public with sharing class IPS_CreateTeamMembers implements Database.Batchable<SO
             'IPS_CreateTeamMembers job completed. Users processed: ' +
                 usersProcessed +
                 ', Team members created: ' +
-                teamMembersCreated,
+                teamMembersCreated +
+                ', Success: ' +
+                success +
+                ', Errors: ' +
+                errors,
+            null,
             CRM_ApplicationDomain.Domain.IPS
         );
         logger.publishSynch();
