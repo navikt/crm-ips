@@ -24,7 +24,7 @@
     </assignments>
     <assignments>
         <name>Set_Start_Date</name>
-        <label>Sett startdato og arbeidsgiver</label>
+        <label>Sett startdato</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignmentItems>
@@ -32,13 +32,6 @@
             <operator>Assign</operator>
             <value>
                 <elementReference>Start_Date</elementReference>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>job.ips_Employer__c</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Get_Opportunity.CE_RelatedToAccount__c</elementReference>
             </value>
         </assignmentItems>
         <connector>
@@ -111,6 +104,32 @@
         </connector>
     </assignments>
     <decisions>
+        <name>Check_Employer</name>
+        <label>Kontroller arbeidsgiver</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Edit_Job</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Arbeidsgiveren stemmer ikke</defaultConnectorLabel>
+        <rules>
+            <name>Matching_Employer</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>employerMatchesOpportunity</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Start_Date</targetReference>
+            </connector>
+            <label>Samme arbeidsgiver</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Check_Opportunity</name>
         <label>Kontroller muligheten</label>
         <locationX>0</locationX>
@@ -179,8 +198,13 @@
             <label>Klar til å opprette jobb</label>
         </rules>
     </decisions>
-    <description>Oppretter en jobb fra en mulighet med brukerens tilganger. Arbeidsgiver hentes fra muligheten og vises skrivebeskyttet. Muligheter uten arbeidsgiver må utfylles før opprettelse. Andre forslag fra arbeidsavtalen kan redigeres før lagring. Begge handlingene åpner den eksisterende jobben hvis muligheten allerede har en jobb. Opprettelse og kobling til muligheten lagres i én transaksjon. En bekreftelse vises før videresending til en nyopprettet jobb. Tekstene i flyten er på norsk; objektfeltene bruker Salesforce sine feltetiketter.</description>
+    <description>Oppretter en jobb fra en mulighet. Arbeidsgiver og arbeidsgiverkontakt vises som felter fra samme jobbvariabel, slik at kontaktfeltets oppslagsfilter kan bruke valgt arbeidsgiver. Før lagring kontrolleres arbeidsgiveren mot muligheten. Ved avvik vises en melding ved arbeidsgiverfeltet på samme skjerm, uten at noe lagres.</description>
     <environments>Default</environments>
+    <formulas>
+        <name>employerMatchesOpportunity</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(NOT(ISBLANK({!job.ips_Employer__c})), {!job.ips_Employer__c} = {!Get_Opportunity.CE_RelatedToAccount__c})</expression>
+    </formulas>
     <formulas>
         <name>targetJobId</name>
         <dataType>String</dataType>
@@ -283,7 +307,7 @@
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
         <connector>
-            <targetReference>Set_Start_Date</targetReference>
+            <targetReference>Check_Employer</targetReference>
         </connector>
         <fields>
             <fieldType>ObjectProvided</fieldType>
@@ -291,41 +315,24 @@
             <objectFieldReference>job.Name</objectFieldReference>
         </fields>
         <fields>
-            <name>Employer</name>
-            <extensionName>flowruntime:lookup</extensionName>
-            <fieldType>ComponentInstance</fieldType>
-            <inputParameters>
-                <name>disabled</name>
-                <value>
-                    <booleanValue>true</booleanValue>
-                </value>
-            </inputParameters>
-            <inputParameters>
-                <name>fieldApiName</name>
-                <value>
-                    <stringValue>ips_Employer__c</stringValue>
-                </value>
-            </inputParameters>
-            <inputParameters>
-                <name>label</name>
-                <value>
-                    <stringValue>Arbeidsgiver</stringValue>
-                </value>
-            </inputParameters>
-            <inputParameters>
-                <name>objectApiName</name>
-                <value>
-                    <stringValue>ips_Job__c</stringValue>
-                </value>
-            </inputParameters>
-            <inputParameters>
-                <name>recordId</name>
-                <value>
-                    <elementReference>Get_Opportunity.CE_RelatedToAccount__c</elementReference>
-                </value>
-            </inputParameters>
+            <fieldType>ObjectProvided</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <storeOutputAutomatically>true</storeOutputAutomatically>
+            <objectFieldReference>job.ips_Employer__c</objectFieldReference>
+        </fields>
+        <fields>
+            <name>Employer_Mismatch_Message</name>
+            <fieldText>&lt;p&gt;&lt;strong&gt;Arbeidsgiveren må være den samme som på muligheten. Velg arbeidsgiveren som er registrert på muligheten.&lt;/strong&gt;&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>employerMatchesOpportunity</leftValueReference>
+                    <operator>EqualTo</operator>
+                    <rightValue>
+                        <booleanValue>false</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <fieldType>ObjectProvided</fieldType>
@@ -427,7 +434,8 @@
         <allowPause>false</allowPause>
         <fields>
             <name>Missing_Employer_Message</name>
-            <fieldText>&lt;p&gt;Muligheten mangler arbeidsgiver. Registrer en arbeidsgiver på muligheten før du oppretter jobben.&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;Muligheten mangler arbeidsgiver. Registrer en arbeidsgiver på
+                muligheten før du oppretter jobben.&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <nextOrFinishButtonLabel>Lukk</nextOrFinishButtonLabel>
@@ -444,7 +452,9 @@
         <allowPause>false</allowPause>
         <fields>
             <name>Opportunity_Error</name>
-            <fieldText>&lt;p&gt;Vi kunne ikke hente muligheten og jobbsporet. Lukk vinduet og kontroller at muligheten er koblet til et jobbspor, og at du har tilgang. Kontakt brukerstøtte hvis problemet fortsetter.&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;Vi kunne ikke hente muligheten og jobbsporet. Lukk vinduet og
+                kontroller at muligheten er koblet til et jobbspor, og at du har tilgang. Kontakt
+                brukerstøtte hvis problemet fortsetter.&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <nextOrFinishButtonLabel>Lukk</nextOrFinishButtonLabel>
@@ -462,7 +472,10 @@
         <backButtonLabel>Tilbake</backButtonLabel>
         <fields>
             <name>Save_Error</name>
-            <fieldText>&lt;p&gt;Ingen ny jobb ble lagret. Gå tilbake og kontroller opplysningene, eller lukk og åpne muligheten på nytt hvis noen andre allerede har opprettet jobben. Kontakt brukerstøtte hvis problemet fortsetter.&lt;/p&gt;&lt;p&gt;{!saveError}&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;Ingen ny jobb ble lagret. Gå tilbake og kontroller opplysningene,
+                eller lukk og åpne muligheten på nytt hvis noen andre allerede har opprettet jobben.
+                Kontakt brukerstøtte hvis problemet
+                fortsetter.&lt;/p&gt;&lt;p&gt;{!saveError}&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <nextOrFinishButtonLabel>Lukk</nextOrFinishButtonLabel>
