@@ -66,17 +66,23 @@
                 onchange={handleDescriptionChange}
             ></lightning-textarea>
 
-            <lightning-record-picker
+            <lightning-record-edit-form
                 class="slds-m-top_small"
-                data-id="account"
-                label="Arbeidsgiver"
-                placeholder="Søk etter arbeidsgiver"
-                object-api-name="Account"
-                filter={accountFilter}
-                value={accountValue}
-                required
-                onchange={handleAccountChange}
-            ></lightning-record-picker>
+                object-api-name={opportunityObject}
+                density="comfy"
+                onsubmit={preventAccountSubmit}
+                onload={handleAccountLoad}
+                onerror={handleAccountError}
+            >
+                <lightning-messages></lightning-messages>
+                <lightning-input-field
+                    data-id="account"
+                    field-name={employerField}
+                    value={accountValue}
+                    required
+                    onchange={handleAccountChange}
+                ></lightning-input-field>
+            </lightning-record-edit-form>
         </template>
     </template>
 </template>
