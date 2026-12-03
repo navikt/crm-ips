@@ -3,6 +3,8 @@ import { FlowAttributeChangeEvent } from 'lightning/flowSupport';
 import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
 import WORK_THEME_OBJECT from '@salesforce/schema/CE_Work_Theme__c';
 import MAIN_THEME_FIELD from '@salesforce/schema/CE_Work_Theme__c.Main_Theme__c';
+import OPPORTUNITY_OBJECT from '@salesforce/schema/CE_Discovery_Opportunity__c';
+import EMPLOYER_FIELD from '@salesforce/schema/CE_Discovery_Opportunity__c.CE_RelatedToAccount__c';
 import getRegisteredThemes from '@salesforce/apex/CE_NewOpportunityController.getRegisteredThemes';
 
 export const NAME_MAX_LENGTH = 80;
@@ -13,7 +15,8 @@ const ERROR_LOADING = 'Vent til skjemaet er ferdig lastet.';
 const ERROR_NO_THEMES = 'Du kan ikke opprette en mulighet før jobbsporet har et registrert yrkestema.';
 const ERROR_REQUIRED = 'Fyll ut de obligatoriske feltene som er markert.';
 const ERROR_NAME_BLANK = 'Skriv inn navn på muligheten.';
-const ERROR_ACCOUNT_REQUIRED = 'Velg en arbeidsgiver.';
+const ERROR_ACCOUNT_LOAD =
+    'Kunne ikke laste arbeidsgiverfeltet. Lukk vinduet og prøv igjen, eller kontakt brukerstøtte.';
 
 export default class CeNewDiscoveryOpportunity extends LightningElement {
     @api recordId;
@@ -27,6 +30,9 @@ export default class CeNewDiscoveryOpportunity extends LightningElement {
     nameValue = '';
     descriptionValue = '';
     accountValue = null;
+    opportunityObject = OPPORTUNITY_OBJECT;
+    employerField = EMPLOYER_FIELD;
+    accountLoadError = false;
 
     themes = [];
     themesLoaded = false;
@@ -173,10 +179,22 @@ export default class CeNewDiscoveryOpportunity extends LightningElement {
     }
 
     handleAccountChange(event) {
-        this.accountValue = event.detail.recordId || null;
-        event.target.setCustomValidity('');
+        this.accountValue = event.detail.value[0] || null;
         this.notifyFlow('accountId', this.accountValue || '');
         this.hideServerError();
+    }
+
+    preventAccountSubmit(event) {
+        // The Flow's Apex action remains the only save path.
+        event.preventDefault();
+    }
+
+    handleAccountLoad() {
+        this.accountLoadError = false;
+    }
+
+    handleAccountError() {
+        this.accountLoadError = true;
     }
 
     @api
@@ -190,20 +208,22 @@ export default class CeNewDiscoveryOpportunity extends LightningElement {
         if (this.themes.length === 0) {
             return { isValid: false, errorMessage: ERROR_NO_THEMES };
         }
+        if (this.accountLoadError) {
+            return { isValid: false, errorMessage: ERROR_ACCOUNT_LOAD };
+        }
 
         const nameInput = this.template.querySelector('lightning-input[data-id="name"]');
         if (nameInput) {
             nameInput.setCustomValidity(this.nameValue && !this.nameValue.trim() ? ERROR_NAME_BLANK : '');
         }
-        const accountInput = this.template.querySelector('lightning-record-picker[data-id="account"]');
-        if (accountInput) {
-            accountInput.setCustomValidity(this.accountValue ? '' : ERROR_ACCOUNT_REQUIRED);
-        }
-        this.template
-            .querySelectorAll('lightning-combobox, lightning-input, lightning-textarea, lightning-record-picker')
-            .forEach((input) => input.reportValidity());
+        const inputsValid = [
+            ...this.template.querySelectorAll(
+                'lightning-combobox, lightning-input, lightning-textarea, lightning-input-field'
+            )
+        ].reduce((validSoFar, input) => input.reportValidity() && validSoFar, true);
 
         const isValid =
+            inputsValid &&
             this.hasSelectedTheme &&
             Boolean(this.accountValue) &&
             Boolean(this.nameValue.trim()) &&
