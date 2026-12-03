@@ -215,7 +215,7 @@ public with sharing class IPS_CreateTeamMembersHelper {
             ips_Is_External__c = isExternal,
             ips_NAV_Ident__c = u.CRM_NAV_Ident__c,
             ips_Role__c = role,
-            ips_Start_Date__c = Date.valueOf(u.CreatedDate),
+            ips_Start_Date__c = u.CreatedDate.date(),
             ips_Team__c = teamId,
             // Samme unike nøkkel som aktiv Flow: ident + teamnavn.
             ips_Unique_User_Key__c = u.CRM_NAV_Ident__c + '_' + team.Name,
