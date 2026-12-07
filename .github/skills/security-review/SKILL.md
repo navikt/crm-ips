@@ -236,7 +236,7 @@ npm audit fix
 - [ ] All SQL queries use parameterized statements
 - [ ] Nais `accessPolicy` limits inbound/outbound to only what is needed
 - [ ] Token validation on all protected endpoints (see `@security-champion`)
-- [ ] M2M tokens validate `azp` against `AZURE_APP_PRE_AUTHORIZED_APPS`
+- [ ] M2M endpoints restricted to specific callers check `idtyp == "app"` and `roles` (from `permissions.roles`)
 - [ ] Auth code matches `.nais/` accessPolicy inbound rules (no dead code or missing rules)
 - [ ] `trivy repo .` passes without HIGH/CRITICAL findings
 - [ ] `zizmor` passes on all GitHub Actions workflows
@@ -251,6 +251,7 @@ npm audit fix
 | `@security-champion` | Threat modeling, compliance questions, Nav security architecture |
 | `$nav-auth` | JWT validation, TokenX, ID-porten, Maskinporten |
 | `$nais` | Nais manifest, accessPolicy, secrets setup |
+| [references/nav-security-reference.md](references/nav-security-reference.md) | Golden Path, Nais security features, CEF audit logging, GDPR, input and upload validation, secure coding examples, checklists, Slack channels and tools |
 | [sikkerhet.nav.no](https://sikkerhet.nav.no) | Nav Golden Path, authoritative security guidance |
 
 ## Review contract
