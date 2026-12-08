@@ -22,7 +22,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Loop_through_recordtype_list</targetReference>
+            <targetReference>Check_if_list_is_empty</targetReference>
         </connector>
     </assignments>
     <decisions>
@@ -53,17 +53,24 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Loop_through_recordtype_list</targetReference>
+            <targetReference>Check_if_list_is_empty</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>isIPSorAMS</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
-                <leftValueReference>Loop_through_recordtype_list.Id</leftValueReference>
+                <leftValueReference>var_recordTypeName</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <elementReference>$Record.RecordTypeId</elementReference>
+                    <stringValue>IPS</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>var_recordTypeName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>AMS</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -74,23 +81,17 @@
     </decisions>
     <description>Jobbsporet - oppretter en platform event når ett jobbspor er opprettet</description>
     <environments>Default</environments>
+    <formulas>
+        <name>var_recordTypeName</name>
+        <dataType>String</dataType>
+        <expression>CASE(
+{!$Record.RecordType.DeveloperName}, 
+&apos;IPS&apos;, &apos;IPS&apos;, 
+&apos;ips_Supported_Employment&apos;, &apos;AMS&apos;,
+&apos;Not available&apos;)</expression>
+    </formulas>
     <interviewLabel>IPS - platform event after creation worktrail {!$Flow.CurrentDateTime}</interviewLabel>
     <label>IPS - platform event after creation worktrail</label>
-    <loops>
-        <description>Sjekker om opprettet jobbspor er AMS eller IPS</description>
-        <name>Loop_through_recordtype_list</name>
-        <label>Loop through recordtype list</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <collectionReference>Get_Recordtype</collectionReference>
-        <iterationOrder>Asc</iterationOrder>
-        <nextValueConnector>
-            <targetReference>Checks_all_recordtypes</targetReference>
-        </nextValueConnector>
-        <noMoreValuesConnector>
-            <targetReference>Check_if_list_is_empty</targetReference>
-        </noMoreValuesConnector>
-    </loops>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -110,34 +111,6 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <recordLookups>
-        <name>Get_Recordtype</name>
-        <label>Get Recordtype</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Loop_through_recordtype_list</targetReference>
-        </connector>
-        <filterLogic>or</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>IPS</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>ips_Supported_Employment</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>false</getFirstRecordOnly>
-        <object>RecordType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
@@ -145,7 +118,7 @@
         <recordTriggerType>Create</recordTriggerType>
         <scheduledPaths>
             <connector>
-                <targetReference>Get_Recordtype</targetReference>
+                <targetReference>Checks_all_recordtypes</targetReference>
             </connector>
             <pathType>AsyncAfterCommit</pathType>
         </scheduledPaths>
