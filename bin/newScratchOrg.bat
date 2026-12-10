@@ -35,7 +35,7 @@ if errorlevel 1 ( echo ERROR: Failed to install packages. & exit /b 1 )
 call :DeployProject
 if errorlevel 1 ( echo ERROR: Failed to deploy project. & exit /b 1 )
 
-call :AssignPermsets "IPS_Config" "IPS_management" "IPS_Utvidet_oppf_lging_management"
+call :AssignPermsets "IPS_Config" "IPS_management" "IPS_Utvidet_oppf_lging_management" "CE_management"
 if errorlevel 1 ( echo ERROR: Failed to assign permission sets. & exit /b 1 )
 
 call :InsertTestData
