@@ -1,6 +1,6 @@
 ---
 name: mcp-server-authoring
-description: Skriv, test og registrer MCP-servere som kjører bak fleet-gateway på Nais, med Texas-auth, verktøydesign for agenter, ROS og OWASP MCP Top 10
+description: 'Skriv, test og registrer MCP-servere bak fleet-gateway på Nais, med Texas-auth, ROS og OWASP MCP Top 10. Bruk når du bygger en MCP-server (MCP server, tools).'
 license: MIT
 compatibility: MCP server on Nais behind fleet-gateway (Kotlin, TypeScript or Go)
 metadata:
@@ -51,6 +51,31 @@ Checklist:
 - [ ] Negative tests: expired token, app token, wrong `azp`, missing `NAVident`, wrong tool, oversized body.
 - [ ] Fresh login before writes once the owner has set the rule (#2964, not decided).
 - [ ] One ROS per server (template: `fleet-gateway/ros-mcp-server-mal.md` in the private `navikt/copilot-intern` repo).
+
+## Git deploy (`.nais/fleet/`)
+
+Publish Fleet objects from the team repo instead of clicking in /fleet. Full rules and every error message: [`docs/fleet/team-workflow.md`](https://github.com/navikt/copilot/blob/main/docs/fleet/team-workflow.md) (errors under «Feilmeldinger»).
+
+- [ ] Files sit directly in `.nais/fleet/` (no subfolders), end in `.yaml` (`.yml` is ignored), and are regular files, never symlinks (nor `.nais` or `.nais/fleet`).
+- [ ] `.nais/fleet/repositorybinding.yaml` (kind `RepositoryBinding`) exists, names the repo access approved in /fleet, and is the only file with that kind.
+- [ ] One YAML document per file: no `---` second document, no anchors, aliases or `<<`, no duplicate keys.
+- [ ] Top level only `apiVersion: fleet.nav.no/v1alpha1`, `kind`, `metadata` (just `namespace` and `name`) and `spec`; namespace equals the binding's.
+- [ ] Kind `MCPServer`. CI also parses `AgentProfile` and `WorkloadBinding`, but team-workflow.md lists only `MCPServer` as working today.
+- [ ] Limits: at most 50 object files, 64 KiB per file, 256 KiB in total; no two files with the same kind, namespace and name.
+- [ ] Caller job: `uses: navikt/copilot/.github/workflows/fleet-deploy.yaml@v1` with `cluster: dev-gcp` (prod is not open), `permissions: id-token: write, contents: read`, and `if: ${{ !startsWith(github.head_ref, 'fleet/') }}`. Copy the full job from team-workflow.md.
+- [ ] A PR runs a preview, a push to `main` publishes. Branches named `fleet/*` (agent branches) get no preview.
+- [ ] A new server, or one that gives more access than before, stays «Venter på godkjenning» until team copilot approves it in /fleet. The job is still green.
+
+```yaml
+# .nais/fleet/min-server.yaml
+apiVersion: fleet.nav.no/v1alpha1
+kind: MCPServer
+metadata:
+  namespace: team-a
+  name: min-server
+spec:
+  # fields: see /fleet
+```
 
 ## Registry and gateway route
 
