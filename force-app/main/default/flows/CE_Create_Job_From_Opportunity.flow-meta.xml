@@ -44,6 +44,13 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignmentItems>
+            <assignToReference>job.RecordTypeId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_CE_Job_Record_Type.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
             <assignToReference>job.Name</assignToReference>
             <operator>Assign</operator>
             <value>
@@ -103,6 +110,47 @@
             <targetReference>Edit_Job</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <name>Show_Missing_Employment</name>
+        <label>Vis manglende ansettelsesform</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>showMissingEmployment</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Edit_Job</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Check_Employment</name>
+        <label>Kontroller ansettelsesform</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Show_Missing_Employment</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Ansettelsesform mangler</defaultConnectorLabel>
+        <rules>
+            <name>Employment_Selected</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>job.ips_Form_of_Employment__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Check_Employer</targetReference>
+            </connector>
+            <label>Ansettelsesform er valgt</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Check_Employer</name>
         <label>Kontroller arbeidsgiver</label>
@@ -193,12 +241,37 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Prefill_Job</targetReference>
+                <targetReference>Get_CE_Job_Record_Type</targetReference>
             </connector>
             <label>Klar til å opprette jobb</label>
         </rules>
     </decisions>
-    <description>Oppretter en jobb fra en mulighet. Arbeidsgiver og arbeidsgiverkontakt vises som felter fra samme jobbvariabel, slik at kontaktfeltets oppslagsfilter kan bruke valgt arbeidsgiver. Før lagring kontrolleres arbeidsgiveren mot muligheten. Ved avvik vises en melding ved arbeidsgiverfeltet på samme skjerm, uten at noe lagres.</description>
+    <decisions>
+        <name>Check_CE_Job_Record_Type</name>
+        <label>Kontroller posttypen for jobb</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Record_Type_Unavailable</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Posttypen mangler</defaultConnectorLabel>
+        <rules>
+            <name>CE_Job_Record_Type_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_CE_Job_Record_Type.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Prefill_Job</targetReference>
+            </connector>
+            <label>Posttypen finnes</label>
+        </rules>
+    </decisions>
+    <description>Oppretter en jobb fra en mulighet med posttypen CE Job og obligatorisk ansettelsesform. Posttypen settes før skjermen vises, slik at ansettelsesform følger valgene for CE Job. Arbeidsgiver og arbeidsgiverkontakt vises som felter fra samme jobbvariabel, slik at kontaktfeltets oppslagsfilter kan bruke valgt arbeidsgiver. Før lagring kontrolleres arbeidsgiveren mot muligheten. Ved avvik vises en melding ved arbeidsgiverfeltet på samme skjerm, uten at noe lagres.</description>
     <environments>Default</environments>
     <formulas>
         <name>employerMatchesOpportunity</name>
@@ -238,6 +311,44 @@
         </faultConnector>
         <inputReference>job</inputReference>
     </recordCreates>
+    <recordLookups>
+        <name>Get_CE_Job_Record_Type</name>
+        <label>Hent posttypen for jobb</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Check_CE_Job_Record_Type</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Record_Type_Unavailable</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>ips_Job__c</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>CE_Job</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordLookups>
         <name>Get_Opportunity</name>
         <label>Hent mulighet</label>
@@ -307,12 +418,39 @@
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
         <connector>
-            <targetReference>Check_Employer</targetReference>
+            <targetReference>Check_Employment</targetReference>
         </connector>
         <fields>
             <fieldType>ObjectProvided</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <objectFieldReference>job.Name</objectFieldReference>
+        </fields>
+        <fields>
+            <fieldType>ObjectProvided</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <objectFieldReference>job.ips_Form_of_Employment__c</objectFieldReference>
+        </fields>
+        <fields>
+            <name>Missing_Employment_Message</name>
+            <fieldText>&lt;p&gt;&lt;strong&gt;Velg ansettelsesform før du oppretter jobben.&lt;/strong&gt;&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>showMissingEmployment</leftValueReference>
+                    <operator>EqualTo</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+                <conditions>
+                    <leftValueReference>job.ips_Form_of_Employment__c</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <fieldType>ObjectProvided</fieldType>
@@ -482,6 +620,23 @@
         <showFooter>true</showFooter>
         <showHeader>false</showHeader>
     </screens>
+    <screens>
+        <name>Record_Type_Unavailable</name>
+        <label>Jobb kan ikke opprettes</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Record_Type_Error</name>
+            <fieldText>&lt;p&gt;Vi kunne ikke hente oppsettet for å opprette en jobb. Ingen jobb er lagret. Lukk vinduet og kontakt brukerstøtte.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <nextOrFinishButtonLabel>Lukk</nextOrFinishButtonLabel>
+        <showFooter>true</showFooter>
+        <showHeader>false</showHeader>
+    </screens>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
@@ -490,6 +645,16 @@
         </connector>
     </start>
     <status>Active</status>
+    <variables>
+        <name>showMissingEmployment</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
     <variables>
         <name>job</name>
         <dataType>SObject</dataType>
