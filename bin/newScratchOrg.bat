@@ -10,6 +10,7 @@ set SECRET=%1
 set SCRATCH_DEF=config\project-scratch-def.json
 set SFDX_PROJECT=sfdx-project.json
 set TEST_DATA_PLAN=dummy-data\Plan.json
+set TEST_DATA_APEX=scripts\apex\createTestData.apex
 
 REM ============================================================
 REM  Validate input
@@ -41,6 +42,9 @@ if errorlevel 1 ( echo ERROR: Failed to assign permission sets. & exit /b 1 )
 call :InsertTestData
 if errorlevel 1 ( echo WARNING: Failed to insert test data. )
 
+call :CreateRelatedTestData
+if errorlevel 1 ( echo ERROR: Failed to create related test data. & exit /b 1 )
+
 echo.
 echo ============================================================
 echo  DONE — Scratch org '%ORG_ALIAS%' is ready!
@@ -53,14 +57,14 @@ REM ============================================================
 
 :DeleteScratchOrg
     echo.
-    echo [1/6] Deleting previous scratch org '%ORG_ALIAS%'...
+    echo [1/7] Deleting previous scratch org '%ORG_ALIAS%'...
     call sf org delete scratch --target-org %ORG_ALIAS% --no-prompt 2>NUL
     echo       Previous scratch org deleted (or did not exist).
     exit /b 0
 
 :CreateScratchOrg
     echo.
-    echo [2/6] Creating scratch org '%ORG_ALIAS%' (duration: %ORG_DURATION% days)...
+    echo [2/7] Creating scratch org '%ORG_ALIAS%' (duration: %ORG_DURATION% days)...
     call sf org create scratch ^
         --alias %ORG_ALIAS% ^
         --set-default ^
@@ -74,7 +78,7 @@ REM ============================================================
 
 :InstallPackages
     echo.
-    echo [3/6] Installing packages from %SFDX_PROJECT%...
+    echo [3/7] Installing packages from %SFDX_PROJECT%...
     echo       Resolving latest package versions (this may take a moment)...
 
     set "PKGFILE=%TEMP%\resolved_packages_%RANDOM%.txt"
@@ -106,8 +110,8 @@ REM ============================================================
             ) else (
                 call sf package install ^
                     --package %%B ^
-                    --no-prompt ^
                     --installation-key %SECRET% ^
+                    --no-prompt ^
                     --wait 10 ^
                     --publish-wait 10 ^
                     --target-org %ORG_ALIAS%
@@ -132,9 +136,9 @@ REM ============================================================
 
 :DeployProject
     echo.
-    echo [4/6] Deploying project source to '%ORG_ALIAS%'...
+    echo [4/7] Deploying project source to '%ORG_ALIAS%'...
     REM Legger til ignor warnings for å slippe warnings på sourchemember tracking rundt Custom metadata
-    call sf project deploy start --target-org %ORG_ALIAS% --wait 18 --ignore-warnings 
+    call sf project deploy start --target-org %ORG_ALIAS% --wait 18 --ignore-warnings
     if errorlevel 1 (
         echo       WARNING: sf project deploy failed. Trying legacy command...
         call sf force source push --target-org %ORG_ALIAS% --forceoverwrite
@@ -145,7 +149,7 @@ REM ============================================================
 
 :AssignPermsets
     echo.
-    echo [5/6] Assigning permission sets...
+    echo [5/7] Assigning permission sets...
     :PermsetLoop
     if "%~1"=="" goto :PermsetDone
     echo       Assigning %~1...
@@ -162,7 +166,7 @@ REM ============================================================
 
 :InsertTestData
     echo.
-    echo [6/6] Inserting test data from %TEST_DATA_PLAN%...
+    echo [6/7] Inserting test data from %TEST_DATA_PLAN%...
     if not exist "%TEST_DATA_PLAN%" (
         echo       WARNING: Test data plan '%TEST_DATA_PLAN%' not found. Skipping.
         exit /b 1
@@ -170,4 +174,16 @@ REM ============================================================
     call sf data import tree --plan %TEST_DATA_PLAN% --target-org %ORG_ALIAS%
     if errorlevel 1 exit /b 1
     echo       Test data inserted.
+    exit /b 0
+
+:CreateRelatedTestData
+    echo.
+    echo [7/7] Creating work trails and related test data...
+    if not exist "%TEST_DATA_APEX%" (
+        echo       ERROR: Apex seed script '%TEST_DATA_APEX%' not found.
+        exit /b 1
+    )
+    call sf apex run --file %TEST_DATA_APEX% --target-org %ORG_ALIAS%
+    if errorlevel 1 exit /b 1
+    echo       Work trails, meetings, tasks, education and jobs created.
     exit /b 0
