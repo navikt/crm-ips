@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: Bruk før commit, push eller pull request for å sjekke at koden er trygg å merge
+description: Bruk når endringene dine (diff, commit, push, PR) skal sikkerhetssjekkes før merge (pre-merge security check). Ikke for OWASP-mønstre i eksisterende kode (security-owasp) eller kodestil.
 license: MIT
 metadata:
   domain: auth
@@ -92,7 +92,7 @@ spec:
         - host: api.external-service.no  # only if strictly necessary
 ```
 
-## OWASP Top 10 Checks
+## OWASP Top 10:2025 Checks
 
 ### A01: Broken Access Control
 
@@ -113,17 +113,7 @@ fun getVedtak(@PathVariable id: UUID): ResponseEntity<VedtakDTO> {
 fun getVedtak(@PathVariable id: UUID) = vedtakService.findById(id)
 ```
 
-### A03: Injection
-
-```kotlin
-// ✅ Correct — parameterized query
-jdbcTemplate.query("SELECT * FROM bruker WHERE fnr = ?", mapper, fnr)
-
-// ❌ Wrong — string concatenation
-jdbcTemplate.query("SELECT * FROM bruker WHERE fnr = '$fnr'", mapper)
-```
-
-### A05: Security Misconfiguration
+### A02: Security Misconfiguration
 
 ```kotlin
 // ✅ Correct — CORS only for known domains
@@ -138,7 +128,17 @@ fun corsFilter() = CorsFilter(CorsConfiguration().apply {
 allowedOrigins = listOf("*")
 ```
 
-### A07: Cross-Site Scripting (XSS)
+### A05: Injection
+
+```kotlin
+// ✅ Correct — parameterized query
+jdbcTemplate.query("SELECT * FROM bruker WHERE fnr = ?", mapper, fnr)
+
+// ❌ Wrong — string concatenation
+jdbcTemplate.query("SELECT * FROM bruker WHERE fnr = '$fnr'", mapper)
+```
+
+### A05: Injection — Cross-Site Scripting (XSS)
 
 ```tsx
 // ✅ Correct — React escapes automatically
@@ -148,7 +148,7 @@ allowedOrigins = listOf("*")
 <div dangerouslySetInnerHTML={{ __html: userInput }} />
 ```
 
-### A08: Insecure Deserialization
+### A08: Software or Data Integrity Failures — Insecure Deserialization
 
 ```kotlin
 // ✅ Correct — validate input after deserialization
@@ -164,7 +164,7 @@ objectMapper.apply {
 }
 ```
 
-### A09: Logging & Monitoring
+### A09: Security Logging and Alerting Failures
 
 ```kotlin
 // ✅ Correct — structured logging with correlation ID, no PII
@@ -236,7 +236,7 @@ npm audit fix
 - [ ] All SQL queries use parameterized statements
 - [ ] Nais `accessPolicy` limits inbound/outbound to only what is needed
 - [ ] Token validation on all protected endpoints (see `@security-champion`)
-- [ ] M2M tokens validate `azp` against `AZURE_APP_PRE_AUTHORIZED_APPS`
+- [ ] M2M endpoints restricted to specific callers check `idtyp == "app"` and `roles` (from `permissions.roles`)
 - [ ] Auth code matches `.nais/` accessPolicy inbound rules (no dead code or missing rules)
 - [ ] `trivy repo .` passes without HIGH/CRITICAL findings
 - [ ] `zizmor` passes on all GitHub Actions workflows
@@ -251,6 +251,7 @@ npm audit fix
 | `@security-champion` | Threat modeling, compliance questions, Nav security architecture |
 | `$nav-auth` | JWT validation, TokenX, ID-porten, Maskinporten |
 | `$nais` | Nais manifest, accessPolicy, secrets setup |
+| [references/nav-security-reference.md](references/nav-security-reference.md) | Golden Path, Nais security features, CEF audit logging, GDPR, input and upload validation, secure coding examples, checklists, Slack channels and tools |
 | [sikkerhet.nav.no](https://sikkerhet.nav.no) | Nav Golden Path, authoritative security guidance |
 
 ## Review contract

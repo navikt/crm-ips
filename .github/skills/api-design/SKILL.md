@@ -1,6 +1,6 @@
 ---
 name: api-design
-description: REST API-designmønstre, versjonering, feilhåndtering (RFC 9457) og OpenAPI-konvensjoner for Nav-tjenester
+description: 'REST API-design for Nav: versjonering, feilhåndtering (RFC 9457) og OpenAPI. Bruk når du designer eller går gjennom et API (endpoints, error responses).'
 license: MIT
 compatibility: Go or Kotlin backend on Nais
 metadata:
@@ -167,6 +167,8 @@ data class CreateVedtakRequest(
 | `500 Internal Server Error` | Unexpected server error |
 
 ## OpenAPI / Swagger
+
+Follow the OpenAPI tooling the repo already uses (`build.gradle.kts`), for example the Ktor OpenAPI plugin or springdoc-openapi. Nav has no standard. For a new service, choose with the team. Do not add or swap a library beyond the task.
 
 ```kotlin
 // Spring Boot + springdoc-openapi
