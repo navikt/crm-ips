@@ -5,7 +5,7 @@
     <decisions>
         <description>Decision to update status according to the recordtype of the worktrail.</description>
         <name>IPS_or_AMS</name>
-        <label>IPS or AMS ?</label>
+        <label>Work trail record type and status</label>
         <locationX>578</locationX>
         <locationY>431</locationY>
         <defaultConnectorLabel>Other recordtypes</defaultConnectorLabel>
@@ -60,10 +60,33 @@
             </connector>
             <label>AMS</label>
         </rules>
+        <rules>
+            <name>CE</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_worktrail.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>CE_Customized_Employment</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_worktrail.ips_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Referred</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_CE_worktrail_status</targetReference>
+            </connector>
+            <label>CE</label>
+        </rules>
     </decisions>
     <description>Update worktrail status when startup meeting is completed.
 IPS -&gt; Mapping
-AMS -&gt; Career mapping and career planning</description>
+AMS -&gt; Career mapping and career planning
+CE -&gt; Discovery</description>
     <environments>Default</environments>
     <interviewLabel>IPS - Update worktrail status {!$Flow.CurrentDateTime}</interviewLabel>
     <label>IPS - worktrail update status</label>
@@ -130,6 +153,31 @@ AMS -&gt; Career mapping and career planning</description>
             <field>ips_Status__c</field>
             <value>
                 <stringValue>Career mapping and career planning</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Work_Trail__c</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_CE_worktrail_status</name>
+        <label>Update CE work trail status</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <faultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Application_Log</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_worktrail.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>ips_Status__c</field>
+            <value>
+                <stringValue>Discovery</stringValue>
             </value>
         </inputAssignments>
         <object>Work_Trail__c</object>
