@@ -12,6 +12,7 @@ import IPS_HOME_LOGOS from '@salesforce/resourceUrl/ips_home_logo';
 export default class Ips_ParticipantPortalGoals extends NavigationMixin(LightningElement) {
 
     homeImg = IPS_HOME_LOGOS + '/House.svg';
+    goalImg = IPS_HOME_LOGOS + '/ClipboardCheckmark.svg';
     warningIcon = IPS_HOME_LOGOS + '/ExclamationmarkTriangle.svg';
     currentUser = Id;
     @track goalRecords;
