@@ -1,0 +1,371 @@
+<template>
+	<template lwc:if={isActive}>
+		<main class="container responsive">
+			<h1>
+				<img src={ipsLogoImg} alt="" />
+				Tilpasset jobbstøtte
+			</h1>
+			<p>Her finner du jobbprofilen din og oppfølgingen som er registrert.</p>
+
+			<template lwc:if={trailClassList}>
+				<section aria-labelledby="ce-trail-heading">
+					<h2 id="ce-trail-heading">Ditt jobbspor</h2>
+					<dl>
+						<template lwc:if={trailClassList.jobbsporHenvistDato}>
+							<dt>Henvist dato</dt>
+							<dd>{trailClassList.jobbsporHenvistDato}</dd>
+						</template>
+						<template lwc:if={trailClassList.jobbsporEierNavn}>
+							<dt>Din jobbspesialist</dt>
+							<dd>{trailClassList.jobbsporEierNavn}</dd>
+						</template>
+                        <template lwc:if={trailClassList.ceHovedmaal}>
+                            <dt>Beskrivelse av ditt mål</dt>
+                            <dd>{trailClassList.ceHovedmaal}</dd>
+					    </template>
+					</dl>
+				</section>
+
+				<template lwc:if={isReport}>
+					<section class="container-color" aria-labelledby="ce-report-heading">
+						<h2 id="ce-report-heading">Veilederrapport</h2>
+						<p>Du har rapporter til innsyn.</p>
+						<template for:each={participantSharedReportList} for:item="report">
+							<c-readmore key={report.reportId} label={report.reportName}>
+								<dl>
+									<dt>Frist for å se rapport</dt>
+									<dd>{report.reportDueDate}</dd>
+								</dl>
+								<lightning-button
+									variant="brand"
+									label="Se rapport"
+									title="Se rapport og kommenter"
+									data-id={report.reportId}
+									onclick={navigateToReport}
+									class="slds-m-left_x-small"
+								></lightning-button>
+							</c-readmore>
+						</template>
+					</section>
+				</template>
+                
+                <template lwc:if={isGoal}>
+					<section class="container-color" aria-labelledby="ce-goal-heading">
+						<h2 id="ce-goal-heading">Dine aktiviteter</h2>
+						<p>Her ser du aktivitetene du samarbeider med jobbspesialisten din om.</p>
+						<template for:each={participantOpenGoalList} for:item="goal">
+							<c-readmore key={goal.oppgaveId} label={goal.Emne}>
+								<dl>
+									<dt>Frist</dt>
+									<dd>{goal.ForfallsDato}</dd>
+									<dt>Beskrivelse</dt>
+									<dd>{goal.ReferatKommentar}</dd>
+								</dl>
+							</c-readmore>
+						</template>
+					</section>
+				</template>
+
+				<template lwc:if={isMeeting}>
+					<section class="container-color" aria-labelledby="ce-meeting-heading">
+						<h2 id="ce-meeting-heading">Dine planlagte møter</h2>
+						<p>Her ser du møtene som er planlagt fremover.</p>
+						<template for:each={participantOpenEventList} for:item="event">
+							<c-readmore key={event.EventId} label={event.Emne}>
+								<dl>
+									<dt>Tidspunkt</dt>
+									<dd>
+										<lightning-formatted-date-time
+											value={event.FraTidDato}
+											hour="2-digit"
+											minute="2-digit"
+											hour12={isTwelveHours}
+											time-zone="Europe/Paris"
+										></lightning-formatted-date-time>
+										&nbsp;–&nbsp;
+										<lightning-formatted-date-time
+											value={event.TilTidDato}
+											hour="2-digit"
+											minute="2-digit"
+											hour12={isTwelveHours}
+											time-zone="Europe/Paris"
+										></lightning-formatted-date-time>
+									</dd>
+									<dt>Sted</dt>
+									<dd>{event.Lokasjon}</dd>
+									<template lwc:if={event.Arbeidsgiver}>
+										<dt>Arbeidsgiver</dt>
+										<dd>{event.Arbeidsgiver}</dd>
+									</template>
+									<dt>Agenda</dt>
+									<dd>{event.ReferatKommentar}</dd>
+								</dl>
+							</c-readmore>
+						</template>
+					</section>
+				</template>			
+
+				<template lwc:if={isJob}>
+					<section class="container-color" aria-labelledby="ce-job-heading">
+						<h2 id="ce-job-heading">Dine jobber</h2>
+						<p>Her ser du jobbene du er i nå.</p>
+						<template for:each={participantOpenJobList} for:item="job">
+							<c-readmore key={job.JobbId} label={job.Emne}>
+								<dl>
+									<dt>Periode</dt>
+									<dd>
+										<lightning-formatted-date-time
+											value={job.StartDato}
+											year="numeric"
+											month="2-digit"
+											day="2-digit"
+										></lightning-formatted-date-time>
+										&nbsp;–&nbsp;
+										<lightning-formatted-date-time
+											value={job.SluttDato}
+											year="numeric"
+											month="2-digit"
+											day="2-digit"
+										></lightning-formatted-date-time>
+									</dd>
+									<dt>Timer per uke</dt>
+									<dd>{job.AntallTimerUke}</dd>
+									<dt>Arbeidsform</dt>
+									<dd>{job.Arbeidsform}</dd>
+									<dt>Arbeidsoppgaver</dt>
+									<dd>{job.Arbeidsoppgaver}</dd>
+									<dt>Plan for støtte</dt>
+									<dd>{job.Plan}</dd>
+								</dl>
+							</c-readmore>
+						</template>
+					</section>
+				</template>
+
+				<template lwc:if={isTraining}>
+					<section class="container-color" aria-labelledby="ce-training-heading">
+						<h2 id="ce-training-heading">Dine arbeidstreninger</h2>
+						<p>Her ser du arbeidstreningene du deltar i nå.</p>
+						<template for:each={participantOpenJobTrainingList} for:item="training">
+							<c-readmore key={training.JobbId} label={training.Emne}>
+								<dl>
+									<dt>Periode</dt>
+									<dd>
+										<lightning-formatted-date-time
+											value={training.StartDato}
+											year="numeric"
+											month="2-digit"
+											day="2-digit"
+										></lightning-formatted-date-time>
+										&nbsp;–&nbsp;
+										<lightning-formatted-date-time
+											value={training.SluttDato}
+											year="numeric"
+											month="2-digit"
+											day="2-digit"
+										></lightning-formatted-date-time>
+									</dd>
+									<dt>Timer per uke</dt>
+									<dd>{training.AntallTimerUke}</dd>
+									<dt>Arbeidsoppgaver</dt>
+									<dd>{training.Arbeidsoppgaver}</dd>
+									<dt>Plan for støtte</dt>
+									<dd>{training.Plan}</dd>
+								</dl>
+							</c-readmore>
+						</template>
+					</section>
+				</template>
+
+				<template lwc:if={isEducation}>
+					<section class="container-color" aria-labelledby="ce-education-heading">
+						<h2 id="ce-education-heading">Utdanning og opplæring</h2>
+						<template for:each={participantOpenEducationList} for:item="education">
+							<c-readmore key={education.UtdanningId} label={education.UtdanningNavn}>
+								<dl>
+									<dt>Utdanningssted</dt>
+									<dd>{education.UtdanningSted}</dd>
+									<dt>Periode</dt>
+									<dd>
+										<lightning-formatted-date-time
+											value={education.UtdanningStart}
+											year="numeric"
+											month="2-digit"
+											day="2-digit"
+										></lightning-formatted-date-time>
+										&nbsp;–&nbsp;
+										<lightning-formatted-date-time
+											value={education.UtdanningSlutt}
+											year="numeric"
+											month="2-digit"
+											day="2-digit"
+										></lightning-formatted-date-time>
+									</dd>
+									<dt>Utdanningsform</dt>
+									<dd>{education.Utdanningsform}</dd>
+									<dt>Støtte under utdanningen</dt>
+									<dd>{education.Plan}</dd>
+								</dl>
+							</c-readmore>
+						</template>
+					</section>
+				</template>
+
+				<template lwc:if={isEducationAMS}>
+					<section class="container-color" aria-labelledby="ce-apprenticeship-heading">
+						<h2 id="ce-apprenticeship-heading">Fag- og yrkesopplæring</h2>
+						<template for:each={participantOpenEducationTrainingAMSList} for:item="education">
+							<c-readmore key={education.UtdanningId} label={education.UtdanningNavn}>
+								<dl>
+									<dt>Utdanningssted</dt>
+									<dd>{education.UtdanningSted}</dd>
+									<dt>Periode</dt>
+									<dd>
+										<lightning-formatted-date-time
+											value={education.UtdanningStart}
+											year="numeric"
+											month="2-digit"
+											day="2-digit"
+										></lightning-formatted-date-time>
+										&nbsp;–&nbsp;
+										<lightning-formatted-date-time
+											value={education.UtdanningSlutt}
+											year="numeric"
+											month="2-digit"
+											day="2-digit"
+										></lightning-formatted-date-time>
+									</dd>
+									<dt>Studieform</dt>
+									<dd>{education.Utdanningsform}</dd>
+									<dt>Støtte under utdanningen</dt>
+									<dd>{education.Plan}</dd>
+								</dl>
+								<template lwc:if={education.ApprenticeJobs.length}>
+									<h3 class="slds-text-heading_small">Lærlingplasser</h3>
+								</template>
+								<template for:each={education.ApprenticeJobs} for:item="apprenticeJob">
+									<c-readmore key={apprenticeJob.Id} label={apprenticeJob.Subject}>
+										<dl>
+											<dt>Periode</dt>
+											<dd>
+												<lightning-formatted-date-time
+													value={apprenticeJob.StartDate}
+													year="numeric"
+													month="2-digit"
+													day="2-digit"
+												></lightning-formatted-date-time>
+												&nbsp;–&nbsp;
+												<lightning-formatted-date-time
+													value={apprenticeJob.EndDate}
+													year="numeric"
+													month="2-digit"
+													day="2-digit"
+												></lightning-formatted-date-time>
+											</dd>
+											<dt>Status</dt>
+											<dd>{apprenticeJob.Status}</dd>
+											<dt>Timer per uke</dt>
+											<dd>{apprenticeJob.NoOfHours}</dd>
+											<dt>Arbeidsform</dt>
+											<dd>{apprenticeJob.FormOfEmployment}</dd>
+											<dt>Plan for støtte</dt>
+											<dd>{apprenticeJob.SupportPlan}</dd>
+										</dl>
+									</c-readmore>
+								</template>
+							</c-readmore>
+						</template>
+					</section>
+				</template>
+
+
+				<section class="slds-m-top_large" aria-labelledby="ce-iba-heading">
+					<h2 id="ce-iba-heading">Litt om deg</h2>
+					<dl>
+						<template lwc:if={trailClassList.ceOmgivelser}>
+							<dt>Omgivelser</dt>
+							<dd>{trailClassList.ceOmgivelser}</dd>
+						</template>
+						<template lwc:if={trailClassList.ceSosialKontakt}>
+							<dt>Mennesker og sosial kontakt</dt>
+							<dd>{trailClassList.ceSosialKontakt}</dd>
+						</template>
+						<template lwc:if={trailClassList.ceAktiviteter}>
+							<dt>Aktiviteter</dt>
+							<dd>{trailClassList.ceAktiviteter}</dd>
+						</template>
+						<template lwc:if={trailClassList.ceFerdigheter}>
+							<dt>Ferdigheter</dt>
+							<dd>{trailClassList.ceFerdigheter}</dd>
+						</template>
+						<template lwc:if={trailClassList.ceLaeringsstil}>
+							<dt>Læringsstil</dt>
+							<dd>{trailClassList.ceLaeringsstil}</dd>
+						</template>
+						<template lwc:if={trailClassList.ceFremtidshaap}>
+							<dt>Håp og drømmer for fremtiden</dt>
+							<dd>{trailClassList.ceFremtidshaap}</dd>
+						</template>
+					</dl>
+				</section>
+
+				<section class="slds-m-top_large" aria-labelledby="ce-history-heading">
+					<h2 id="ce-history-heading">Historikk</h2>
+                    <div class="history-link">
+						<c-linkTile
+							link-header="Gjennomførte telefonsamtaler"
+							navigation-address="ips_my_logs__c"
+							image-url={phoneImg}
+							image-max-width="100%;"
+						></c-linkTile>
+					</div>
+                    <div class="history-link">
+						<c-linkTile
+							link-header="Avsluttede møter"
+							navigation-address="ips_my_meetings__c"
+							image-url={meetingImg}
+							image-max-width="100%;"
+						></c-linkTile>
+					</div>
+                    <div class="history-link">
+						<c-linkTile
+							link-header="Gjennomførte aktiviteter"
+							navigation-address="ips_my_goals__c"
+							image-url={goalImg}
+							image-max-width="100%;"
+						></c-linkTile>
+					</div>
+                    <div class="history-link">
+						<c-linkTile
+							link-header="Avsluttede jobber"
+							navigation-address="ips_my_jobs__c"
+							image-url={jobsImg}
+							image-max-width="100%;"
+						></c-linkTile>
+					</div>
+                    <div class="history-link">
+						<c-linkTile
+							link-header="Avsluttede arbeidstreninger"
+							navigation-address="ips_my_worktrainings__c"
+							image-url={trainingImg}
+							image-max-width="100%;"
+						></c-linkTile>
+					</div>
+					<div class="history-link">
+						<c-linkTile
+							link-header="Avsluttet utdanning og kurs"
+							navigation-address="ips_my_educations__c"
+							image-url={educationImg}
+							image-max-width="100%;"
+						></c-linkTile>
+					</div>
+				</section>
+			</template>
+			<template lwc:else>
+				<div class="container-color" role="status">
+					<p>{portalStatusText}</p>
+				</div>
+			</template>
+		</main>
+	</template>
+</template>
