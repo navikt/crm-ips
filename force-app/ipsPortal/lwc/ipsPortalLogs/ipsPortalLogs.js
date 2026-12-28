@@ -11,6 +11,7 @@ import IPS_HOME_LOGOS from '@salesforce/resourceUrl/ips_home_logo';
 
 export default class IpsPortalLogs extends NavigationMixin(LightningElement) {
     homeImg = IPS_HOME_LOGOS + '/House.svg';
+    phoneIMG = IPS_HOME_LOGOS + '/Phone.svg';
     warningIcon = IPS_HOME_LOGOS + '/ExclamationmarkTriangle.svg';
     currentUser = Id;
     @track loggRecords;
@@ -46,7 +47,7 @@ export default class IpsPortalLogs extends NavigationMixin(LightningElement) {
         }
 
         get warningText(){
-            return 'Din jobbspesialist har ikke lagt inn referat fra telefonsamtaler med deg.';
+            return 'Det er ikke registrert referat fra telefonsamtaler med deg. Hvis ikke det er riktig ta kontakt med din jobbspesialist.';
         }
 
     /* Fetch recordId from logged in user */
