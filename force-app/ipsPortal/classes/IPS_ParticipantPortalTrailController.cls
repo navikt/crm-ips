@@ -36,6 +36,7 @@ public with sharing class IPS_ParticipantPortalTrailController {
                 ips_Participant__c = :currentRecordId
                 AND (ips_End_Date__c >= LAST_N_DAYS:365
                 OR ips_End_Date__c = NULL)
+            WITH USER_MODE
             ORDER BY CreatedDate DESC
             LIMIT 1
         ];
@@ -123,6 +124,12 @@ public with sharing class IPS_ParticipantPortalTrailController {
                 ips_What_can_be_shared_with_the_employer__c,
                 ips_What_coping_strategies_are_there__c,
                 ips_Work_experience__c,
+                CE_Surroundings__c,
+                CE_People_and_social_contact__c,
+                CE_Activities__c,
+                CE_Skills__c,
+                CE_Learning_style__c,
+                CE_Future_hopes_and_dreams__c,
                 Name,
                 Personal_Qualities__c,
                 RecordType.DeveloperName,
@@ -132,10 +139,11 @@ public with sharing class IPS_ParticipantPortalTrailController {
                 ips_Participant__c = :currentRecordId
                 AND (ips_End_Date__c >= LAST_N_DAYS:365
                 OR ips_End_Date__c = NULL)
+            WITH USER_MODE
             ORDER BY CreatedDate DESC
             LIMIT 1
         ];
-
+  
         ips_ParticipantPortalWorkTrail tempListItem = new ips_ParticipantPortalWorkTrail();
         tempListItem.jobbsporId = tempWorkTrail.id;
         tempListItem.jobbsporNavn = tempWorkTrail.Name;
@@ -184,6 +192,12 @@ public with sharing class IPS_ParticipantPortalTrailController {
         tempListItem.amsAnnet = tempWorkTrail.ips_Other__c;
         tempListItem.jobbsporUtdanning = tempWorkTrail.ips_Education__c;
         tempListItem.jobbsporArbeidserfaring = tempWorkTrail.ips_Work_experience__c;
+        tempListItem.ceOmgivelser = ceTrail.CE_Surroundings__c;
+        tempListItem.ceSosialKontakt = ceTrail.CE_People_and_social_contact__c;
+        tempListItem.ceAktiviteter = ceTrail.CE_Activities__c;
+        tempListItem.ceFerdigheter = ceTrail.CE_Skills__c;
+        tempListItem.ceLaeringsstil = ceTrail.CE_Learning_style__c;
+        tempListItem.ceFremtidshaap = ceTrail.CE_Future_hopes_and_dreams__c;
         wrapperTempList.add(tempListItem);
 
         return wrapperTempList;
