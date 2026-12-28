@@ -192,12 +192,12 @@ public with sharing class IPS_ParticipantPortalTrailController {
         tempListItem.amsAnnet = tempWorkTrail.ips_Other__c;
         tempListItem.jobbsporUtdanning = tempWorkTrail.ips_Education__c;
         tempListItem.jobbsporArbeidserfaring = tempWorkTrail.ips_Work_experience__c;
-        tempListItem.ceOmgivelser = ceTrail.CE_Surroundings__c;
-        tempListItem.ceSosialKontakt = ceTrail.CE_People_and_social_contact__c;
-        tempListItem.ceAktiviteter = ceTrail.CE_Activities__c;
-        tempListItem.ceFerdigheter = ceTrail.CE_Skills__c;
-        tempListItem.ceLaeringsstil = ceTrail.CE_Learning_style__c;
-        tempListItem.ceFremtidshaap = ceTrail.CE_Future_hopes_and_dreams__c;
+        tempListItem.ceOmgivelser = tempWorkTrail.CE_Surroundings__c;
+        tempListItem.ceSosialKontakt = tempWorkTrail.CE_People_and_social_contact__c;
+        tempListItem.ceAktiviteter = tempWorkTrail.CE_Activities__c;
+        tempListItem.ceFerdigheter = tempWorkTrail.CE_Skills__c;
+        tempListItem.ceLaeringsstil = tempWorkTrail.CE_Learning_style__c;
+        tempListItem.ceFremtidshaap = tempWorkTrail.CE_Future_hopes_and_dreams__c;
         wrapperTempList.add(tempListItem);
 
         return wrapperTempList;
