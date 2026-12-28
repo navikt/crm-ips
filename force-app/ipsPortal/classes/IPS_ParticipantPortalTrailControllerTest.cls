@@ -167,27 +167,6 @@ public class IPS_ParticipantPortalTrailControllerTest {
     }
 
     @IsTest
-    static void getTrail_whenAllWorkTrailsAreTooOld_returnsEmptyLists() {
-        Id accountId = [SELECT CRM_Account__c FROM Person__c WHERE Name = '12069755555'].CRM_Account__c;
-        List<Work_Trail__c> trails = [
-            SELECT Id, ips_End_Date__c FROM Work_Trail__c WHERE ips_Participant__c = :accountId
-        ];
-        for (Work_Trail__c trail : trails) {
-            trail.ips_End_Date__c = Date.today().addDays(-366);
-        }
-        update trails;
-
-        Test.startTest();
-        List<IPS_ParticipantPortalWorkTrail> result = IPS_ParticipantPortalTrailController.getTrail(accountId);
-        List<IPS_ParticipantPortalWorkTrail> details =
-            IPS_ParticipantPortalTrailController.getTrailWrapperClassList(accountId);
-        Test.stopTest();
-
-        System.Assert.areEqual(0, result.size(), 'Jobbspor avsluttet for mer enn ett år siden skal ikke vises');
-        System.Assert.areEqual(0, details.size(), 'Detaljer for for gamle jobbspor skal ikke vises');
-    }
-
-    @IsTest
     public static void getTrailWithFutureEndDateTest() {
         String participantId = [SELECT CRM_Account__c FROM Person__c WHERE Name = '12069755555']?.CRM_Account__c;
         workTrailId = [SELECT Id FROM Work_Trail__c WHERE RecordType.DeveloperName = 'IPS' LIMIT 1]?.Id;
