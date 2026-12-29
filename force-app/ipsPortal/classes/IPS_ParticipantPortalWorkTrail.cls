@@ -19,6 +19,15 @@ public class IPS_ParticipantPortalWorkTrail{
     @AuraEnabled public String jobbsporUtdanning{get;set;}
     @AuraEnabled public String jobbsporArbeidserfaring{get;set;}
 
+    //Fields for CE
+    @AuraEnabled public String ceHovedmaal{get;set;}
+    @AuraEnabled public String ceOmgivelser{get;set;}
+    @AuraEnabled public String ceSosialKontakt{get;set;}
+    @AuraEnabled public String ceAktiviteter{get;set;}
+    @AuraEnabled public String ceFerdigheter{get;set;}
+    @AuraEnabled public String ceLaeringsstil{get;set;}
+    @AuraEnabled public String ceFremtidshaap{get;set;}
+
     
     //Fields for AMS
     @AuraEnabled public String amsHovedmaal{get;set;}

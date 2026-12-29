@@ -11,6 +11,7 @@ import IPS_HOME_LOGOS from '@salesforce/resourceUrl/ips_home_logo';
 
 export default class Ips_ParticipantPortalMeetings extends LightningElement {
     homeImg = IPS_HOME_LOGOS + '/House.svg';
+    meetingImg = IPS_HOME_LOGOS + '/MeetingSmall.svg';
     warningIcon = IPS_HOME_LOGOS + '/ExclamationmarkTriangle.svg';
     currentUser = Id;
     @track meetingRecords;

@@ -4,6 +4,7 @@ import formFactorPropertyName from '@salesforce/client/formFactor';
 import { NavigationMixin } from 'lightning/navigation';
 import templateIPS from './ips_ParticipantPortalIPS.html';
 import templateAMS from './ips_ParticipantPortalAMS.html';
+import templateCE from './ips_ParticipantPortalCE.html';
 import defaultTemplate from './ips_ParticipantPortalDefault.html';
 import Id from '@salesforce/user/Id';
 import USER_ACCOUNT_FIELD from '@salesforce/schema/User.AccountId';
@@ -48,6 +49,9 @@ import IPS_HOME_LOGOS from '@salesforce/resourceUrl/ips_home_logo';
 export default class Ips_ParticipantPortal extends NavigationMixin(LightningElement) {
     currentUser = Id;
     error;
+    trailError;
+    isLoadingTrail = true;
+    userContactAccount;
     @track recordTypeName;
     @track recordId;
     @track recordTrailId;
@@ -112,14 +116,28 @@ export default class Ips_ParticipantPortal extends NavigationMixin(LightningElem
         recordId: '$currentUser',
         fields: [USER_ACCOUNT_FIELD, USER_CONTACT_FIELD]
     })
-    userContactAccount;
+    userContactAccountHandler({ data, error }) {
+        if (data) {
+            this.userContactAccount = data;
+            this.trailError = undefined;
+            if (!getFieldValue(data, USER_ACCOUNT_FIELD)) {
+                this.clearTrail();
+                this.isLoadingTrail = false;
+            }
+        } else if (error) {
+            this.userContactAccount = undefined;
+            this.clearTrail();
+            this.trailError = error;
+            this.isLoadingTrail = false;
+        }
+    }
 
     get userAccountId() {
-        return getFieldValue(this.userContactAccount.data, USER_ACCOUNT_FIELD);
+        return this.userContactAccount ? getFieldValue(this.userContactAccount, USER_ACCOUNT_FIELD) : undefined;
     }
 
     get userContactId() {
-        return getFieldValue(this.userContactAccount.data, USER_CONTACT_FIELD);
+        return this.userContactAccount ? getFieldValue(this.userContactAccount, USER_CONTACT_FIELD) : undefined;
     }
 
     @wire(getTrailWrapperClassList, {
@@ -127,14 +145,52 @@ export default class Ips_ParticipantPortal extends NavigationMixin(LightningElem
     })
     trailClassListHandler({ data, error }) {
         if (data) {
+            this.clearTrail();
             this.trailClassList = data[0];
             this.recordId = this.trailClassList?.jobbsporId;
             this.recordTypeName = this.trailClassList?.jobbsporPostTypeNavn;
-            this.isTrail = true;
+            this.isTrail = Boolean(this.trailClassList);
+            this.trailError = undefined;
+            this.isLoadingTrail = false;
+        } else if (error) {
+            this.clearTrail();
+            this.trailError = error;
+            this.isLoadingTrail = false;
         }
-        if (error) {
-            this.error = error;
+    }
+
+    clearTrail() {
+        this.trailClassList = undefined;
+        this.recordId = undefined;
+        this.recordTypeName = undefined;
+        this.isTrail = false;
+        this.participantSharedReportList = undefined;
+        this.participantOpenGoalList = undefined;
+        this.participantOpenEventList = undefined;
+        this.participantOpenJobList = undefined;
+        this.participantOpenJobTrainingList = undefined;
+        this.participantOpenEducationList = undefined;
+        this.participantOpenEducationTrainingAMSList = undefined;
+        this.isReport = false;
+        this.isGoal = false;
+        this.isMeeting = false;
+        this.isJob = false;
+        this.isTraining = false;
+        this.isEducation = false;
+        this.isEducationAMS = false;
+    }
+
+    get portalStatusText() {
+        if (this.isLoadingTrail) {
+            return 'Henter jobbsporet ditt.';
         }
+        if (this.trailError) {
+            return 'Vi kunne ikke hente jobbsporet ditt. Prøv igjen senere.';
+        }
+        if (this.isTrail) {
+            return 'Denne siden er ikke tilgjengelig for jobbsporet ditt ennå.';
+        }
+        return 'Vi fant ikke et jobbspor for deg. Kontakt jobbspesialisten din hvis du mener dette er feil.';
     }
 
     get isDesktop() {
@@ -156,6 +212,9 @@ export default class Ips_ParticipantPortal extends NavigationMixin(LightningElem
                 break;
             case 'ips_Supported_Employment':
                 return templateAMS;
+                break;
+            case 'CE_Customized_Employment':
+                return templateCE;
                 break;
             case 'default':
                 return defaultTemplate;

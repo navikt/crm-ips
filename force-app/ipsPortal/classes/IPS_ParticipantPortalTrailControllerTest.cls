@@ -150,6 +150,7 @@ public class IPS_ParticipantPortalTrailControllerTest {
         );
     }
 
+
     @IsTest
     public static void getTrailWithFutureEndDateTest() {
         String participantId = [SELECT CRM_Account__c FROM Person__c WHERE Name = '12069755555']?.CRM_Account__c;
