@@ -110,7 +110,7 @@ private class IPS_ManagerEventControllerTest {
         if (events.isEmpty()) {
             System.Assert.isTrue(events.isEmpty(), 'Expected no matching IPS users when leaderboard profiles are unavailable');
         } else {
-            System.Assert.isNotBlank(events[0].employeeName, 'Expected IPS employee name to be mapped');
+            System.Assert.isTrue(String.isNotBlank(events[0].employeeName), 'Expected IPS employee name to be mapped');
             System.Assert.areEqual(
                 IPS_JOBBSPESIALIST_PROFILE_NAME,
                 events[0].profileName,
@@ -127,7 +127,7 @@ private class IPS_ManagerEventControllerTest {
         if (events.isEmpty()) {
             System.Assert.isTrue(events.isEmpty(), 'Expected no matching AMS users when leaderboard profiles are unavailable');
         } else {
-            System.Assert.isNotBlank(events[0].employeeName, 'Expected AMS employee name to be mapped');
+            System.Assert.isTrue(String.isNotBlank(events[0].employeeName), 'Expected AMS employee name to be mapped');
             System.Assert.areEqual(
                 AMS_JOBBSPESIALIST_PROFILE_NAME,
                 events[0].profileName,
@@ -147,8 +147,8 @@ private class IPS_ManagerEventControllerTest {
         System.Assert.areEqual(2, users.size(), 'Expected the two standard-profile employees to be mapped');
         for (IPS_ManagerUsers user : users) {
             System.Assert.isNotNull(user.employeeId, 'Expected employee Id to be mapped');
-            System.Assert.isNotBlank(user.employeeName, 'Expected employee name to be mapped');
-            System.Assert.isNotBlank(user.profileName, 'Expected profile name to be mapped');
+            System.Assert.isTrue(String.isNotBlank(user.employeeName), 'Expected employee name to be mapped');
+            System.Assert.isTrue(String.isNotBlank(user.profileName), 'Expected profile name to be mapped');
         }
     }
 
@@ -171,9 +171,9 @@ private class IPS_ManagerEventControllerTest {
             System.Assert.isNotNull(managerEvent, 'Expected an IPS_ManagerEvent wrapper');
             System.Assert.isNotNull(managerEvent.eventId, 'Expected event Id to be mapped');
             System.Assert.isNotNull(managerEvent.workTrailId, 'Expected Work Trail Id to be mapped');
-            System.Assert.isNotBlank(managerEvent.employeeName, 'Expected employee name to be mapped');
-            System.Assert.isNotBlank(managerEvent.subject, 'Expected subject to be mapped');
-            System.Assert.isNotBlank(managerEvent.startTime, 'Expected formatted start time to be mapped');
+            System.Assert.isTrue(String.isNotBlank(managerEvent.employeeName), 'Expected employee name to be mapped');
+            System.Assert.isTrue(String.isNotBlank(managerEvent.subject), 'Expected subject to be mapped');
+            System.Assert.isTrue(String.isNotBlank(managerEvent.startTime), 'Expected formatted start time to be mapped');
         }
     }
 
