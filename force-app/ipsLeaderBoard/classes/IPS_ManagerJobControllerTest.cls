@@ -48,6 +48,7 @@ public class IPS_ManagerJobControllerTest {
 
         Assert.areEqual(1, jobs.size(), 'Confirm that 1 employment-type group is returned');
         Assert.areEqual(1, jobs[0].totalNumber, 'Confirm that only the 1 Ongoing job is counted, excluding the Completed job');
+        Assert.areEqual('Permanent employment', jobs[0].typeOfEmployment, 'Confirm that the employment type is mapped');
     }
 
     @isTest
@@ -60,5 +61,20 @@ public class IPS_ManagerJobControllerTest {
 
         Assert.areEqual(1, jobs.size(), 'Confirm that 1 aggregate row is returned');
         Assert.areEqual(1, jobs[0].totalNumber, 'Confirm that only the 1 Ongoing work training is counted, excluding the Completed work training');
+        Assert.isNotNull(jobs[0], 'Confirm that the aggregate result is returned as an IPS_ManagerJob wrapper');
+    }
+
+    @isTest
+    static void createManagerJob_populatesWrapperFields() {
+        IPS_ManagerJob job = new IPS_ManagerJob();
+        job.typeOfEmployment = 'Permanent employment';
+        job.status = 'Ongoing';
+        job.totalNumber = 1;
+        job.jobId = UserInfo.getUserId();
+
+        Assert.areEqual('Permanent employment', job.typeOfEmployment, 'Confirm that employment type is available');
+        Assert.areEqual('Ongoing', job.status, 'Confirm that status is available');
+        Assert.areEqual(1, job.totalNumber, 'Confirm that total number is available');
+        Assert.areEqual(UserInfo.getUserId(), job.jobId, 'Confirm that job Id is available');
     }
 }

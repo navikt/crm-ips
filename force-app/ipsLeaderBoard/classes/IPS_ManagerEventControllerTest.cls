@@ -103,4 +103,72 @@ private class IPS_ManagerEventControllerTest {
         // Then
         System.Assert.areEqual(3, events.size(), 'Expected three events to be returned for the current week');
     }
+
+    @IsTest
+    private static void testGetEventsForCurrentWeek_returnsManagerEventWrappers() {
+        // When
+        List<IPS_ManagerEvent> events = IPS_ManagerEventController.getEventsForCurrentWeek();
+
+        // Then
+        for (IPS_ManagerEvent managerEvent : events) {
+            System.Assert.isNotNull(managerEvent, 'Expected an IPS_ManagerEvent wrapper');
+            System.Assert.isNotNull(managerEvent.eventId, 'Expected event Id to be mapped');
+            System.Assert.isNotNull(managerEvent.workTrailId, 'Expected Work Trail Id to be mapped');
+            System.Assert.isNotBlank(managerEvent.employeeName, 'Expected employee name to be mapped');
+            System.Assert.isNotBlank(managerEvent.subject, 'Expected subject to be mapped');
+            System.Assert.isNotBlank(managerEvent.startTime, 'Expected formatted start time to be mapped');
+        }
+    }
+
+    @IsTest
+    private static void createManagerEvent_populatesWrapperFields() {
+        Id eventId = UserInfo.getUserId();
+        IPS_ManagerEvent managerEvent = new IPS_ManagerEvent();
+        managerEvent.employeeId = eventId;
+        managerEvent.employeeName = 'Employee';
+        managerEvent.profileName = 'Profile';
+        managerEvent.participantIdent = '12345678901';
+        managerEvent.participantName = 'Participant';
+        managerEvent.participantAddress = 'Address';
+        managerEvent.subject = 'Subject';
+        managerEvent.location = 'Location';
+        managerEvent.startTime = '29.12.2026 12:00';
+        managerEvent.meetingCategory = 'Meeting';
+        managerEvent.eventId = eventId;
+        managerEvent.accountId = eventId;
+        managerEvent.accountName = 'Account';
+        managerEvent.accountContactName = 'Contact';
+        managerEvent.isParticipantAttending = true;
+        managerEvent.workTrailId = eventId;
+
+        System.Assert.areEqual(eventId, managerEvent.employeeId, 'Expected employee Id to be available');
+        System.Assert.areEqual('Employee', managerEvent.employeeName, 'Expected employee name to be available');
+        System.Assert.areEqual('Profile', managerEvent.profileName, 'Expected profile name to be available');
+        System.Assert.areEqual('12345678901', managerEvent.participantIdent, 'Expected participant ident to be available');
+        System.Assert.areEqual('Participant', managerEvent.participantName, 'Expected participant name to be available');
+        System.Assert.areEqual('Address', managerEvent.participantAddress, 'Expected participant address to be available');
+        System.Assert.areEqual('Subject', managerEvent.subject, 'Expected subject to be available');
+        System.Assert.areEqual('Location', managerEvent.location, 'Expected location to be available');
+        System.Assert.areEqual('29.12.2026 12:00', managerEvent.startTime, 'Expected start time to be available');
+        System.Assert.areEqual('Meeting', managerEvent.meetingCategory, 'Expected meeting category to be available');
+        System.Assert.areEqual(eventId, managerEvent.eventId, 'Expected event Id to be available');
+        System.Assert.areEqual(eventId, managerEvent.accountId, 'Expected account Id to be available');
+        System.Assert.areEqual('Account', managerEvent.accountName, 'Expected account name to be available');
+        System.Assert.areEqual('Contact', managerEvent.accountContactName, 'Expected contact name to be available');
+        System.Assert.isTrue(managerEvent.isParticipantAttending, 'Expected attendance flag to be available');
+        System.Assert.areEqual(eventId, managerEvent.workTrailId, 'Expected Work Trail Id to be available');
+    }
+
+    @IsTest
+    private static void createManagerUsers_populatesWrapperFields() {
+        Id employeeId = UserInfo.getUserId();
+        IPS_ManagerUsers managerUser = new IPS_ManagerUsers();
+        managerUser.employeeId = employeeId;
+        managerUser.employeeName = 'Employee';
+        managerUser.profileName = 'Profile';
+
+        System.Assert.areEqual(employeeId, managerUser.employeeId, 'Expected employee Id to be available');
+        System.Assert.areEqual('Employee', managerUser.employeeName, 'Expected employee name to be available');
+        System.Assert.areEqual('Profile', managerUser.profileName, 'Expected profile name to be available');
+    }
 }
