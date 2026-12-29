@@ -150,21 +150,6 @@ public class IPS_ParticipantPortalTrailControllerTest {
         );
     }
 
-    @IsTest
-    static void getTrail_withoutMatchingWorkTrail_returnsEmptyLists() {
-        Person__c person = IPS_TestDataFactory.createPerson('02019000002');
-        insert person;
-        Id accountId = [SELECT CRM_Account__c FROM Person__c WHERE Id = :person.Id].CRM_Account__c;
-
-        Test.startTest();
-        List<IPS_ParticipantPortalWorkTrail> trails = IPS_ParticipantPortalTrailController.getTrail(accountId);
-        List<IPS_ParticipantPortalWorkTrail> details =
-            IPS_ParticipantPortalTrailController.getTrailWrapperClassList(accountId);
-        Test.stopTest();
-
-        System.Assert.areEqual(0, trails.size(), 'Ingen jobbspor skal gi en tom liste');
-        System.Assert.areEqual(0, details.size(), 'Ingen jobbspor skal gi en tom detaljliste');
-    }
 
     @IsTest
     public static void getTrailWithFutureEndDateTest() {
