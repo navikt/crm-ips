@@ -49,7 +49,6 @@ private class IPS_ScratchOrgTestDataServiceTest {
         insert persons;
 
         Account employer = IPS_TestDataFactory.createEmployerAccount();
-        employer.INT_OrganizationNumber__c = '999999999';
         insert employer;
     }
 }
