@@ -125,22 +125,10 @@ public class IPS_PlatformEventJobbsporBatchTest {
         endedLastMonth.ips_End_Date__c = Date.today().addMonths(-1);
         insert endedLastMonth;
 
-        Date monthStart = Date.today().toStartOfMonth();
-        Date monthEnd = monthStart.addMonths(1).addDays(-1);
-
-        List<Work_Trail__c> returnedTrails = [
-            SELECT Id, ips_Status__c, ips_End_Date__c
-            FROM Work_Trail__c
-            WHERE ips_Status__c != 'Ended'
-                OR (
-                    ips_Status__c = 'Ended'
-                    AND ips_End_Date__c >= :monthStart
-                    AND ips_End_Date__c <= :monthEnd
-                )
-        ];
-
         Set<Id> returnedIds = new Set<Id>();
-        for (Work_Trail__c trail : returnedTrails) {
+        Database.QueryLocatorIterator iterator = new IPS_PlatformEventJobbsporBatch().start(null).iterator();
+        while (iterator.hasNext()) {
+            Work_Trail__c trail = (Work_Trail__c) iterator.next();
             returnedIds.add(trail.Id);
         }
 
@@ -172,5 +160,74 @@ public class IPS_PlatformEventJobbsporBatchTest {
         Test.stopTest();
 
         System.Assert.areEqual(1, [SELECT COUNT() FROM User WHERE Id = :testUser.Id], 'The user should exist after the service call');
+    }
+
+    @isTest
+    static void testWorkTrailBatchesAttemptToPublishIpsAndUoEvents() {
+        Person__c person = IPS_TestDataFactory.createPerson();
+        insert person;
+        Account participant = [SELECT Id FROM Account WHERE CRM_Person__c = :person.Id LIMIT 1];
+
+        Work_Trail__c ipsTrail = IPS_TestDataFactory.createJobbspor(participant.Id);
+        Work_Trail__c uoTrail = IPS_TestDataFactory.createUOJobbspor(participant.Id);
+        ipsTrail.Oppstartsdato__c = System.now();
+        ipsTrail.ips_First_meeting_with_the_Employer_held__c = System.now();
+        uoTrail.Oppstartsdato__c = System.now();
+        uoTrail.ips_First_meeting_with_the_Employer_held__c = System.now();
+        insert new List<Work_Trail__c>{ ipsTrail, uoTrail };
+
+        Set<Id> trailIds = new Set<Id>{ ipsTrail.Id, uoTrail.Id };
+        List<Work_Trail__c> trails = [
+            SELECT Id, OwnerId
+            FROM Work_Trail__c
+            WHERE Id IN :trailIds
+        ];
+
+        Test.startTest();
+        Integer beforeService = Limits.getPublishImmediateDML();
+        IPS_PlatformEventJobbsporService.getWorkTrailToPlatformEvent(trails);
+        Integer beforeAll = Limits.getPublishImmediateDML();
+        new IPS_PlatformEventJobbsporAllBatch().execute(null, trails);
+        Integer afterAll = Limits.getPublishImmediateDML();
+        new IPS_PlatformEventJobbsporBatch().execute(null, trails);
+        Integer afterMonthly = Limits.getPublishImmediateDML();
+        Test.stopTest();
+
+        System.Assert.areEqual(1, beforeAll - beforeService, 'Service should attempt to publish one list of events');
+        System.Assert.areEqual(1, afterAll - beforeAll, 'All batch should attempt one publish operation');
+        System.Assert.areEqual(1, afterMonthly - afterAll, 'Monthly batch should attempt one publish operation');
+    }
+
+    @isTest
+    static void testUserBatchAttemptsToPublishEventsForSuppliedUsers() {
+        User userRecord = [
+            SELECT Id, Profile.Name, IsActive, UserRoleId, UserRole.Name, Department, CompanyName, LastModifiedDate
+            FROM User
+            WHERE Id = :UserInfo.getUserId()
+        ];
+
+        Test.startTest();
+        Integer beforeService = Limits.getPublishImmediateDML();
+        IPS_PlatformEventJobbsporService.getUserRolesToPlatformEvent(new List<User>{ userRecord });
+        Integer beforePublish = Limits.getPublishImmediateDML();
+        new IPS_PlatformEventJobbsporUserBatch().execute(null, new List<User>{ userRecord });
+        Integer afterPublish = Limits.getPublishImmediateDML();
+        Test.stopTest();
+
+        System.Assert.areEqual(1, beforePublish - beforeService, 'Service should attempt one publish operation');
+        System.Assert.areEqual(1, afterPublish - beforePublish, 'User batch should attempt one publish operation');
+    }
+
+    @isTest
+    static void testUserRoleEventsIgnoreEmptyAndNullUsers() {
+        Test.startTest();
+        Integer beforePublish = Limits.getPublishImmediateDML();
+        IPS_PlatformEventJobbsporService.getUserRolesToPlatformEvent(null);
+        IPS_PlatformEventJobbsporService.getUserRolesToPlatformEvent(new List<User>());
+        IPS_PlatformEventJobbsporService.getUserRolesToPlatformEvent(new List<User>{ null });
+        Integer afterPublish = Limits.getPublishImmediateDML();
+        Test.stopTest();
+
+        System.Assert.areEqual(beforePublish, afterPublish, 'Empty input should not publish an event');
     }
 }

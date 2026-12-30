@@ -415,4 +415,90 @@ public class IPS_ParticipantPortalTrailControllerTest {
             'Expected education AMS start date to match the one created in test setup'
         );
     }
+
+    @IsTest
+    static void test_getOpenEducation_withApprenticeJobs_returnsMappedAndOrderedJobs() {
+        Id trailId = [SELECT Id FROM Work_Trail__c WHERE ips_UO_Service__c = 'AMS' LIMIT 1].Id;
+        AMS_Vocational_education_and_training__c education = [
+            SELECT Id
+            FROM AMS_Vocational_education_and_training__c
+            WHERE AMS_Work_Trail__c = :trailId AND AMS_Status__c = 'Ongoing'
+            LIMIT 1
+        ];
+        Account employer = [SELECT Id, Name FROM Account WHERE RecordType.DeveloperName = 'Employer' LIMIT 1];
+        Date earlierStart = Date.today().addDays(-30);
+        Date laterStart = Date.today();
+        Date endDate = Date.today().addDays(30);
+
+        AMS_Apprentice_Job__c earlierJob = new AMS_Apprentice_Job__c(
+            Name = 'Tidligere lærlingjobb',
+            AMS_Vocational_education_and_training__c = education.Id,
+            AMS_Employer__c = employer.Id,
+            AMS_Start_Date__c = earlierStart,
+            AMS_Status__c = 'Ended',
+            Form_Of_Employment__c = 'Temporary employment'
+        );
+        AMS_Apprentice_Job__c laterJob = new AMS_Apprentice_Job__c(
+            Name = 'Nyere lærlingjobb',
+            AMS_Vocational_education_and_training__c = education.Id,
+            AMS_Employer__c = employer.Id,
+            AMS_Start_Date__c = laterStart,
+            AMS_End_Date__c = endDate,
+            AMS_Status__c = 'Ongoing',
+            Form_Of_Employment__c = 'Permanent employment',
+            AMS_Number_of_hours_per_week__c = 30,
+            AMS_Apprentice_Job_Support_Plan__c = 'Plan for oppfølging'
+        );
+        insert new List<AMS_Apprentice_Job__c>{ earlierJob, laterJob };
+
+        Test.startTest();
+        List<IPS_ParticipantPortalEducation> educations =
+            IPS_ParticipantPortalActivityController.getParticipantOpenEducationTrainingAMS(trailId);
+        Test.stopTest();
+
+        Assert.areEqual(1, educations.size(), 'Den pågående utdanningen skal returneres');
+        Assert.areEqual(String.valueOf(education.Id), educations[0].UtdanningId, 'Jobbene skal tilhøre utdanningen');
+        Assert.isNotNull(educations[0].ApprenticeJobs, 'Utdanningen skal ha en liste med lærlingjobber');
+        Assert.areEqual(2, educations[0].ApprenticeJobs.size(), 'Begge lærlingjobbene skal returneres');
+
+        IPS_ParticipantPortalApprentice actual = educations[0].ApprenticeJobs[0];
+        Assert.areEqual(String.valueOf(laterJob.Id), actual.Id, 'Nyeste jobb skal komme først');
+        Assert.areEqual(laterJob.Name, actual.Name, 'Jobbnavnet skal vises');
+        Assert.areEqual(laterJob.Name + ' - ' + employer.Name, actual.Subject, 'Emnet skal inneholde jobb og arbeidsgiver');
+        Assert.areEqual(laterStart, actual.StartDate, 'Startdatoen skal vises');
+        Assert.areEqual(endDate, actual.EndDate, 'Sluttdatoen skal vises');
+        Assert.areEqual(employer.Name, actual.Employer, 'Arbeidsgiveren skal vises');
+        Assert.areEqual(Decimal.valueOf('30'), actual.NoOfHours, 'Antall timer skal vises');
+        Assert.areEqual('Fast ansettelse', actual.FormOfEmployment, 'Ansettelsesformen skal oversettes');
+        Assert.areEqual('Plan for oppfølging', actual.SupportPlan, 'Oppfølgingsplanen skal vises');
+        Assert.areEqual('Pågående', actual.Status, 'Statusen skal oversettes');
+        Assert.areEqual(
+            String.valueOf(earlierJob.Id),
+            educations[0].ApprenticeJobs[1].Id,
+            'Den eldste jobben skal komme sist'
+        );
+        Assert.areEqual('Avsluttet', educations[0].ApprenticeJobs[1].Status, 'Avsluttet jobb skal tas med');
+        Assert.isNull(educations[0].ApprenticeJobs[1].EndDate, 'En manglende sluttdato skal forbli tom');
+    }
+
+    @IsTest
+    static void test_getOpenEducation_withoutApprenticeJobs_returnsEmptyListAndFiltersEducation() {
+        Id trailId = [SELECT Id FROM Work_Trail__c WHERE ips_UO_Service__c = 'AMS' LIMIT 1].Id;
+        Id otherTrailId = [SELECT Id FROM Work_Trail__c WHERE RecordType.DeveloperName = 'IPS' LIMIT 1].Id;
+        AMS_Vocational_education_and_training__c completed = IPS_TestDataFactory.createEducationAMS(trailId);
+        completed.AMS_Status__c = 'Completed';
+        AMS_Vocational_education_and_training__c otherEducation = IPS_TestDataFactory.createEducationAMS(otherTrailId);
+        insert new List<AMS_Vocational_education_and_training__c>{ completed, otherEducation };
+
+        Test.startTest();
+        List<IPS_ParticipantPortalEducation> educations =
+            IPS_ParticipantPortalActivityController.getParticipantOpenEducationTrainingAMS(trailId);
+        Test.stopTest();
+
+        Assert.areEqual(1, educations.size(), 'Bare pågående utdanning på det valgte jobbsporet skal returneres');
+        Assert.areNotEqual(String.valueOf(completed.Id), educations[0].UtdanningId, 'Avsluttet utdanning skal utelates');
+        Assert.areNotEqual(String.valueOf(otherEducation.Id), educations[0].UtdanningId, 'Andre jobbspor skal utelates');
+        Assert.isNotNull(educations[0].ApprenticeJobs, 'Listen skal være initialisert uten lærlingjobber');
+        Assert.areEqual(0, educations[0].ApprenticeJobs.size(), 'Utdanning uten lærlingjobber skal ha en tom liste');
+    }
 }
