@@ -76,8 +76,10 @@ public class IPS_ParticipantPortalTrailControllerTest {
         List<ips_Job__c> jobsToInsert = new List<ips_Job__c>();
         ips_job__c job1 = IPS_TestDataFactory.createJob(acc1.id, workTrailId, 'Ongoing');
         ips_job__c job2 = IPS_TestDataFactory.createJob(acc1.id, workTrailId, 'Ongoing');
+        ips_job__c job3 = IPS_TestDataFactory.createJob(acc1.id, workTrailId, 'Completed');
         jobsToInsert.add(job1);
         jobsToInsert.add(job2);
+        jobsToInsert.add(job3);
         insert jobsToInsert;
 
         job2.ips_Form_of_Employment__c = 'work training';
@@ -356,6 +358,23 @@ public class IPS_ParticipantPortalTrailControllerTest {
             job[0].JobbId,
             'Expected job training Id to match the one created in test setup'
         );
+    }
+
+    @IsTest
+    public static void getCompletedJobs() {
+        Id workTrailId = [SELECT Id FROM Work_Trail__c WHERE RecordType.DeveloperName = 'IPS' LIMIT 1]?.Id;
+        List<IPS_ParticipantPortalJob> job = null;
+        testUser = [SELECT Id FROM User WHERE Alias = 'autoproc' LIMIT 1];
+
+        Test.startTest();
+        IPS_TestDataFactory.givePermissionSetToUserByName(testUser.Id, 'IPS_Deltaker');
+        System.runAs(testUser) {
+            job = IPS_ParticipantPortalActivityController.getParticipantsCompletedJobs(workTrailId);
+        }
+        Test.stopTest();
+
+        System.Assert.isNotNull(job, 'Completed jobs should not be null');
+        System.Assert.areNotEqual(0, job.size(), 'Expected at least one completed job');
     }
 
     @IsTest

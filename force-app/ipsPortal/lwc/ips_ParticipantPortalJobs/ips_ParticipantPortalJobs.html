@@ -1,0 +1,47 @@
+<template>
+    <div class="breadcrumb-container">
+        <img src={homeImg} alt="" class="breadcrumb-img" />
+        <c-breadcrumbs url-list={breadcrumbs}></c-breadcrumbs>
+    </div>
+    <template if:true={isJob}>
+        <div class="container responsive">
+            <h1>
+                <img src={jobImg} alt="Jobb ikon" />
+                Dine avsluttede jobber</h1>
+                <template for:each={jobRecords} for:item="job">
+                    <div key={job.JobbId} >
+                        <c-readmore label={job.Emne}>
+                            <dl>
+                                <dt >Periode</dt>
+                                <dd tabindex="0"> {job.StartDato} - {job.SluttDato }</dd>
+                                <dt>Antall timer per uke</dt>
+                                <dd>{job.AntallTimerUke}</dd>
+                                <dt>Arbeidsform</dt>
+                                <dd>{job.Arbeidsform}</dd>
+                                <dt>Arbeidsoppgaver</dt>
+                                <dd>{job.Stillingsbeskrivelse}</dd>
+                                <dt>Plan for støtte</dt>
+                                <dd>{job.Plan}</dd>
+                                <dt>Hva fungerte i jobben</dt>
+                                <dd>{job.Fungerer}</dd>
+                                <dt>Hva fungerte ikke i jobben</dt>
+                                <dd>{job.FungererIkke}</dd>
+                            </dl>
+                        </c-readmore>
+                    </div>
+                </template>
+        </div>
+    </template>
+    <template if:false={isJob}>
+        <div class="container responsive warningContainer">
+                <div class="responsive">
+                    <div class="colorWarning">
+                        <div class="spaceAround" tabindex="0" role="status">
+                                <img src={warningIcon} alt="Dine aktiviteter varsel" /> 
+                                &nbsp;&nbsp;{warningText}
+                        </div>  
+                    </div>
+                </div>
+        </div>
+    </template>
+</template>

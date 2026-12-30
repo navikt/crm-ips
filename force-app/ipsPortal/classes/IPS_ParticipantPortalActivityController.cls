@@ -1,4 +1,12 @@
 public with sharing class IPS_ParticipantPortalActivityController {
+
+    private static final List<String> CONTRACT_WORK = new List<String>{
+        'Freelance / self-employed',
+        'Permanent employment',
+        'Temporary employment',
+        'Zero hours contrac'
+    };
+
     /*All Completed Logs that is connected with worktrail
      * */
     @AuraEnabled(cacheable=true)
@@ -292,6 +300,59 @@ public with sharing class IPS_ParticipantPortalActivityController {
             tempList.SluttDato = j.ips_End_Date__c;
             tempList.AntallTimerUke = j.ips_Number_of_hours__c;
             tempList.Plan = j.ips_Job_Support__c;
+            tempWrapperList.add(tempList);
+        }
+        return tempWrapperList;
+    }
+
+
+ /*
+     * Closed job trainings that is connected with participants worktrail
+     * Portal Activity
+     * */
+    @AuraEnabled(cacheable=true)
+    public static List<IPS_ParticipantPortalJob> getParticipantsCompletedJobs(String recordId) {
+        Id trailRecordId = recordId;
+
+        List<IPS_ParticipantPortalJob> wrapperList = new List<IPS_ParticipantPortalJob>();
+        wrapperList = getCompletedJobs(trailRecordId);
+        return wrapperList;
+    }
+    private static List<IPS_ParticipantPortalJob> getCompletedJobs(Id trailRecordId) {
+        List<IPS_ParticipantPortalJob> tempWrapperList = new List<IPS_ParticipantPortalJob>();
+
+        List<ips_Job__c> tempJobList = new List<ips_Job__c>();
+        tempJobList = [
+            SELECT
+                Id,
+                IPS_jobSubject__c,
+                ips_Start_Date__c,
+                ips_End_Date__c,
+                ips_Form_of_Employment__c,
+                ips_Job_Support__c,
+                ips_Number_of_hours__c,
+                IPS_UO_Stillingsbeskrivelse__c,
+                ips_What_did_work_at_the_workplace__c,
+                ips_What_did_not_work_at_the_workplace__c
+
+            FROM ips_Job__c
+            WHERE
+                ips_Work_Trail__c = :trailRecordId
+                AND ips_Form_of_Employment__c IN :CONTRACT_WORK
+                AND ips_Status__c = 'Completed'
+        ];
+
+        for (ips_Job__c j : tempJobList) {
+            IPS_ParticipantPortalJob tempList = new IPS_ParticipantPortalJob();
+            tempList.Emne = j.IPS_jobSubject__c;
+            tempList.JobbId = j.id;
+            tempList.StartDato = j.ips_Start_Date__c;
+            tempList.SluttDato = j.ips_End_Date__c;
+            tempList.AntallTimerUke = j.ips_Number_of_hours__c;
+            tempList.Plan = j.ips_Job_Support__c;
+            tempList.Stillingsbeskrivelse = j.IPS_UO_Stillingsbeskrivelse__c;
+            tempList.Fungerer = j.ips_What_did_work_at_the_workplace__c;
+            tempList.FungererIkke = j.ips_What_did_not_work_at_the_workplace__c;
             tempWrapperList.add(tempList);
         }
         return tempWrapperList;
