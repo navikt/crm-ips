@@ -12,6 +12,7 @@ public without sharing class IPS_UserManagementService {
      * @param profileNames list of profiles of the users
      * @return  List of users
      */
+    @TestVisible
     private static List<IPS_ManagerUsers> getUsersManagedByCurrentUser(List<String> profileNames) {
         List<IPS_ManagerUsers> usersList = new List<IPS_ManagerUsers>();
 
