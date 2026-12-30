@@ -47,7 +47,8 @@ import warningText from '@salesforce/label/c.IPS_Information_message_text';
 import IPS_HOME_LOGOS from '@salesforce/resourceUrl/ips_home_logo';
 
 export default class Ips_ParticipantPortal extends NavigationMixin(LightningElement) {
-    currentUser = Id;
+    //currentUser = Id;
+    currentUser='005JW00000qlOilYAE';
     error;
     trailError;
     isLoadingTrail = true;
